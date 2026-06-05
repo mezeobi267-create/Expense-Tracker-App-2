@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GuruSaver — Maryann</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e8f0fe, #d4e4f7);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .dashboard {
+      max-width: 650px;
+      width: 100%;
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      color: #1a2a3a;
+    }
+    .header h1 span {
+      color: #2d7a4a;
+    }
+    .header .user {
+      font-size: 0.95rem;
+      color: #4a5a6a;
+      background: #eef4fb;
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .subhead {
+      font-size: 0.85rem;
+      color: #6b7a8a;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #e6edf4;
+      padding-bottom: 0.75rem;
+    }
+    .budget-bar {
+      background: #f0f5fb;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .budget-bar label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1a2a3a;
+    }
+    .budget-bar input {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.45rem 0.7rem;
+      border: 1.5px solid #ccd9e6;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .budget-bar input:focus {
+      border-color: #2d7a4a;
+    }
+    .budget-status {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .budget-status .ok { color: #2d7a4a; }
+    .budget-status .warn { color: #c7a02a; }
+    .budget-status .over { color: #c0392b; font-weight: 700; }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #dce5ef;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2d7a4a;
+      border-radius: 4px;
+      transition: width 0.3s, background 0.3s;
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-row input {
+      flex: 1 1 160px;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid #ccd9e6;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-row input:focus {
+      border-color: #2d7a4a;
+    }
+    .form-row button {
+      padding: 0.6rem 1.4rem;
+      background: #2d7a4a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .form-row button:hover {
+      background: #23633b;
+    }
+    .form-row button:active {
+      transform: scale(0.97);
+    }
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .total {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1a2a3a;
+    }
+    .total span {
+      color: #2d7a4a;
+    }
+    .count {
+      font-size: 0.85rem;
+      color: #6b7a8a;
+    }
+    .list-container {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .list-container::-webkit-scrollbar {
+      width: 5px;
+    }
+    .list-container::-webkit-scrollbar-track {
+      background: #eef4fb;
+      border-radius: 4px;
+    }
+    .list-container::-webkit-scrollbar-thumb {
+      background: #bccbd9;
+      border-radius: 4px;
+    }
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: 10px;
+      background: #f8faff;
+      margin-bottom: 0.45rem;
+      border: 1px solid #e6edf4;
+      transition: 0.2s;
+    }
+    .expense-item:hover {
+      background: #f0f5fb;
+    }
+    .expense-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .expense-info .name {
+      font-weight: 600;
+      color: #1a2a3a;
+      word-break: break-word;
+    }
+    .expense-info .meta {
+      font-size: 0.78rem;
+      color: #7a8a9a;
+      margin-top: 2px;
+    }
+    .expense-amount {
+      font-weight: 700;
+      color: #1a2a3a;
+      white-space: nowrap;
+      margin-left: 0.5rem;
+    }
+    .expense-item button {
+      background: none;
+      border: none;
+      color: #b03a3a;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .expense-item button:hover {
+      background: #fde8e8;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2rem 0;
+      color: #8a9aaa;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 480px) {
+      .dashboard {
+        padding: 1.25rem 1rem;
+      }
+      .header h1 {
+        font-size: 1.3rem;
+      }
+      .form-row input {
+        flex: 1 1 100%;
+      }
+      .form-row button {
+        width: 100%;
+      }
+      .summary {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="header">
+      <h1>Guru<span>Saver</span></h1>
+      <span class="user">Maryann</span>
+    </div>
+    <div class="subhead">Track your spending. Stay in control.</div>
+
+    <div class="budget-bar">
+      <label for="budgetInput">Budget Limit</label>
+      <input type="number" id="budgetInput" placeholder="₦ e.g. 50000" min="0">
+      <div class="budget-status" id="budgetStatus">
+        <span>Remaining: <strong id="remainingDisplay">₦0</strong></span>
+        <span id="budgetAlert"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <input type="text" id="nameInput" placeholder="Expense name" autocomplete="off">
+      <input type="number" id="amountInput" placeholder="Amount (₦)" min="0">
+      <button id="addBtn">+ Add Expense</button>
+    </div>
+
+    <div class="summary">
+      <div class="total">Total: <span id="totalDisplay">₦0</span></div>
+      <div class="count"><span id="countDisplay">0</span> expenses</div>
+    </div>
+
+    <div class="list-container" id="listContainer">
+      <div class="empty-state">No expenses yet. Add one above!</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const nameInput = document.getElementById('nameInput');
+      const amountInput = document.getElementById('amountInput');
+      const addBtn = document.getElementById('addBtn');
+      const listContainer = document.getElementById('listContainer');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const countDisplay = document.getElementById('countDisplay');
+      const budgetInput = document.getElementById('budgetInput');
+      const remainingDisplay = document.getElementById('remainingDisplay');
+      const budgetAlert = document.getElementById('budgetAlert');
+      const progressFill = document.getElementById('progressFill');
+
+      let expenses = [];
+
+      function formatNaira(amount) {
+        return '₦' + Number(amount).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+      function nowString() {
+        const d = new Date();
+        const date = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        const time = pad(d.getHours()) + ':' + pad(d.getMinutes());
+        return date + ' ' + time;
+      }
+
+      function getTotal() {
+        return expenses.reduce((sum, e) => sum + e.amount, 0);
+      }
+
+      function updateUI() {
+        const total = getTotal();
+        totalDisplay.textContent = formatNaira(total);
+        countDisplay.textContent = expenses.length;
+
+        // Budget
+        const budget = parseFloat(budgetInput.value) || 0;
+        if (budget > 0) {
+          const remaining = budget - total;
+          remainingDisplay.textContent = formatNaira(remaining);
+          const pct = Math.min((total / budget) * 100, 100);
+          progressFill.style.width = pct + '%';
+
+          if (total > budget) {
+            budgetAlert.textContent = '⚠ Over budget!';
+            budgetAlert.className = 'over';
+            progressFill.style.background = '#c0392b';
+          } else if (total >= budget * 0.8) {
+            budgetAlert.textContent = '⚠ Close to limit';
+            budgetAlert.className = 'warn';
+            progressFill.style.background = '#c7a02a';
+          } else {
+            budgetAlert.textContent = 'On track';
+            budgetAlert.className = 'ok';
+            progressFill.style.background = '#2d7a4a';
+          }
+        } else {
+          remainingDisplay.textContent = formatNaira(0);
+          budgetAlert.textContent = 'Set a budget above';
+          budgetAlert.className = 'ok';
+          progressFill.style.width = '0%';
+          progressFill.style.background = '#2d7a4a';
+        }
+
+        // List
+        if (expenses.length === 0) {
+          listContainer.innerHTML = '<div class="empty-state">No expenses yet. Add one above!</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < expenses.length; i++) {
+          const e = expenses[i];
+          html +=
+            '<div class="expense-item">' +
+              '<div class="expense-info">' +
+                '<div class="name">' + escapeHtml(e.name) + '</div>' +
+                '<div class="meta">' + e.datetime + '</div>' +
+              '</div>' +
+              '<div class="expense-amount">' + formatNaira(e.amount) + '</div>' +
+              '<button data-index="' + i + '">Remove</button>' +
+            '</div>';
+        }
+        listContainer.innerHTML = html;
+      }
+
+      function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+      }
+
+      function addExpense() {
+        const name = nameInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        if (!name) { nameInput.focus(); return; }
+        if (isNaN(amount) || amount <= 0) { amountInput.focus(); return; }
+        expenses.push({ name, amount, datetime: nowString() });
+        nameInput.value = '';
+        amountInput.value = '';
+        nameInput.focus();
+        updateUI();
+      }
+
+      function handleRemove(e) {
+        const btn = e.target.closest('button[data-index]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-index'), 10);
+        if (isNaN(idx) || idx < 0 || idx >= expenses.length) return;
+        expenses.splice(idx, 1);
+        updateUI();
+      }
+
+      budgetInput.addEventListener('input', updateUI);
+      addBtn.addEventListener('click', addExpense);
+      listContainer.addEventListener('click', handleRemove);
+
+      nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') addExpense(); });
+      amountInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') addExpense(); });
+    })();
+  </script>
+</body>
+</html>
